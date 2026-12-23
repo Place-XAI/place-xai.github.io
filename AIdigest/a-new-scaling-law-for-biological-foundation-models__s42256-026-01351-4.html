@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A new scaling law for biological foundation models — AI Digest</title>
+<meta name="description" content="AI Digest: A new scaling law for biological foundation models (Nature Machine Intelligence, 2026)">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2530; --muted:#5b6675;
+    --line:#e6e9ee; --accent:#2c6e8f; --accent-soft:#eaf2f6;
+    --warm:#c4582f; --warm-soft:#fbeee7; --green:#3a7d5d; --green-soft:#e9f3ee;
+    --radius:14px; --maxw:920px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:32px 20px 80px}
+
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:13px;color:var(--muted)}
+  .top a{color:var(--muted)}
+
+  header.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 32px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .tag{font-size:12px;font-weight:600;letter-spacing:.02em;padding:4px 10px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent)}
+  .tag.journal{background:#1c2530;color:#fff}
+  h1{font-size:26px;line-height:1.35;margin:0 0 14px;letter-spacing:-.01em}
+  .meta{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted);margin-top:6px}
+  .meta b{color:var(--ink);font-weight:600}
+  .meta .authors{flex-basis:100%}
+
+  .tldr{margin-top:22px;background:var(--green-soft);border-left:4px solid var(--green);
+    border-radius:8px;padding:16px 18px}
+  .tldr .label{font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em}
+  .tldr p{margin:6px 0 0;font-size:16px}
+
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 28px;margin-top:18px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+  .sec-head .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);font-size:16px;flex:none}
+  .sec-head h2{font-size:18px;margin:0;letter-spacing:-.01em}
+  section.card p{margin:10px 0}
+  section.card ul{margin:10px 0;padding-left:20px}
+  section.card li{margin:6px 0}
+
+  .why-nature .ico{background:#1c2530;color:#fff}
+  .expand .ico{background:var(--warm-soft);color:var(--warm)}
+  .expand{border-color:#f0ddd2;background:linear-gradient(180deg,#fffdfb,#fff)}
+
+  .kv{display:grid;grid-template-columns:160px 1fr;gap:10px 16px;margin-top:8px}
+  .kv dt{font-weight:600;color:var(--muted);font-size:14px}
+  .kv dd{margin:0}
+  .src-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  .src-table th,.src-table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .src-table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+  .src-table tr:last-child td{border-bottom:none}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+    background:#f0f2f5;padding:1px 6px;border-radius:5px}
+
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
+  figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc}
+  figure img{width:100%;display:block;background:#eef1f4;min-height:120px}
+  figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+  figcaption b{color:var(--ink)}
+  .no-table{font-size:14px;color:var(--muted);font-style:italic}
+
+  .idea{border:1px solid #f0ddd2;border-radius:10px;padding:14px 16px;margin:12px 0;background:#fff}
+  .idea h3{margin:0 0 6px;font-size:15px;color:var(--warm)}
+  .idea p{margin:4px 0;font-size:15px}
+  .link-mine{font-size:13px;color:var(--muted);margin-top:6px}
+  .idea .ref{margin-top:10px;padding-top:8px;border-top:1px dashed #ecd9cd;font-size:12.5px;color:var(--muted)}
+  .idea .ref b{color:var(--ink);font-weight:600}
+  .idea .ref a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .idea .lab{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 7px;border-radius:5px;margin-right:6px;vertical-align:1px}
+  .idea .lab.paper{background:var(--accent-soft);color:var(--accent)}
+  .idea .lab.mine{background:var(--warm-soft);color:var(--warm)}
+
+  footer{margin-top:30px;text-align:center;font-size:12px;color:var(--muted)}
+  .disclaimer{margin-top:8px;font-size:11px;color:#9aa4b1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a href="./index.html">← Back to AI Digest list</a>
+    <span>Place-XAI · Nature Thinking</span>
+  </div>
+
+  <header class="hero">
+    <div class="tags">
+      <span class="tag journal">Nature Machine Intelligence</span>
+      <span class="tag">Scaling laws</span>
+      <span class="tag">Data quality</span>
+      <span class="tag">Commentary</span>
+    </div>
+    <h1>A new scaling law for biological foundation models</h1>
+    <div class="meta">
+      <span class="authors">Alan DenAdel · Lorin Crawford</span>
+      <span><b>Published</b> 2026-12-03</span>
+      <span><b>DOI</b> <a href="https://doi.org/10.1038/s42256-026-01351-4" target="_blank">10.1038/s42256-026-01351-4</a></span>
+      <span><b>Source</b> <a href="https://www.nature.com/articles/s42256-026-01351-4" target="_blank">nature.com ↗</a></span>
+    </div>
+
+    <div class="tldr">
+      <div class="label">Core Conclusion</div>
+      <p>Neural scaling laws describe how performance improves with model size, data and compute. New results establish a <strong>noise scaling law</strong> relating performance to the amount of <strong>noise in training data</strong>, making data quality a quantified axis alongside the familiar three.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">★</span><h2>Why It Matters</h2></div>
+    <ul>
+      <li><b>Quality becomes measurable.</b> Its importance was acknowledged but not quantified.</li>
+      <li><b>Completes the picture.</b> A fourth axis alongside size, data and compute.</li>
+      <li><b>Scientific data differ.</b> Measurement noise is structural, not incidental, in biology.</li>
+      <li><b>Guides investment.</b> Whether to improve instruments or collect more data becomes answerable.</li>
+    </ul>
+  </section>
+
+  <section class="card why-nature">
+    <div class="sec-head"><span class="ico">N</span><h2>Why Nature (Editorial Fit)</h2></div>
+    <ul>
+      <li><b>Conceptual significance:</b> extends the scaling law framework.</li>
+      <li><b>Immediate relevance:</b> affects how biological foundation models are planned.</li>
+      <li><b>Concise framing:</b> places a technical result in context.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⛁</span><h2>Core Data — Sources &amp; Volume</h2></div>
+    <dl class="kv">
+      <dt>Context</dt><dd>Neural scaling laws for model size, training data and compute</dd>
+      <dt>New result</dt><dd>A noise scaling law relating performance to training data noise</dd>
+      <dt>Domain</dt><dd>Biological foundation models</dd>
+      <dt>Implication</dt><dd>Data quality determines how much information models retain in their representations</dd>
+    </dl>
+
+    <table class="src-table">
+      <thead><tr><th>Dataset</th><th>Role</th><th>Volume / Scope</th><th>Access</th></tr></thead>
+      <tbody>
+        <tr><td>Commentary on published results</td><td>Evidence base</td><td>Noise scaling in biological representation learning</td><td>Cited in the article</td></tr>
+      </tbody>
+    </table>
+    <p class="no-table" style="margin-top:12px">Note: this is a brief communication commenting on another study; the local record holds its abstract and figure caption.</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⚙</span><h2>Core Methods</h2></div>
+    <ul>
+      <li><b>Commentary:</b> situating the noise scaling law within existing scaling law theory.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">▦</span><h2>Core Figures &amp; Tables</h2></div>
+    <div class="figs">
+      <figure>
+        <a href="assets/a-new-scaling-law-for-biological-foundation-models__s42256-026-01351-4/fig1.png" target="_blank">
+        <img src="assets/a-new-scaling-law-for-biological-foundation-models__s42256-026-01351-4/fig1.png" alt="Fig.1 Data quality determines how much information biological foundation models retain in their " loading="lazy"></a>
+        <figcaption><b>Fig. 1</b> Data quality determines how much information biological foundation models retain in their learned representations.</figcaption>
+      </figure>
+    </div>
+    <p class="no-table">Tables: no main-text tables captured in the corpus record.</p>
+  </section>
+
+  <section class="card expand">
+    <div class="sec-head"><span class="ico">✦</span><h2>Expanded Ideas <span style="font-size:12px;color:var(--muted);font-weight:500">— this paper&#39;s extensibility &amp; added value to my research</span></h2></div>
+    <p style="color:var(--muted);font-size:14px">Each idea stays anchored to <em>this</em> paper: first how the paper itself could be extended (drawing on our corpus), then the added value for my research lines (<a href="https://migis.net/about" target="_blank">migis.net</a> — GeoAI, 2SFCA/R2SFCA accessibility, explainable &amp; physics-informed graph learning, facility-location optimization).</p>
+
+    <div class="idea">
+      <h3>① Add a noise axis to urban scaling work</h3>
+      <p><span class="lab paper">Extending this paper</span>Urban scaling research also fits power laws to noisy measurements; <strong>accounting for measurement noise</strong> would change the exponents.</p>
+      <p><span class="lab mine">Added value to my research</span>Urban scaling with error-aware estimation is directly within my <strong>urban analytics</strong>.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Urban scaling laws arise from within-city inequalities — <a href="https://doi.org/10.1038/s41562-022-01509-1" target="_blank">10.1038/s41562-022-01509-1</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>② Report data quality in model cards</h3>
+      <p><span class="lab paper">Extending this paper</span>If noise bounds performance, <strong>measurement quality belongs in model documentation</strong> alongside dataset size.</p>
+      <p><span class="lab mine">Added value to my research</span>Documenting data provenance and quality is part of my <strong>reproducible practice</strong>.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Lessons in foundation models — <a href="https://doi.org/10.1038/s42256-026-01358-x" target="_blank">10.1038/s42256-026-01358-x</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>③ Test whether the law holds in other sciences</h3>
+      <p><span class="lab paper">Extending this paper</span>Noise is pervasive in scientific measurement, so <strong>replication across fields</strong> would establish whether the law is general.</p>
+      <p><span class="lab mine">Added value to my research</span>Testing generality across domains is how I evaluate a proposed law.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> A measurement noise scaling law for cellular representation learning — <a href="https://doi.org/10.1038/s42256-026-01332-7" target="_blank">10.1038/s42256-026-01332-7</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>④ Connect noise to population inference</h3>
+      <p><span class="lab paper">Extending this paper</span>Noisy measurement in population data affects <strong>who is accurately represented</strong>, since sparse groups suffer more.</p>
+      <p><span class="lab mine">Added value to my research</span>Differential measurement quality across groups is an <strong>equity</strong> concern in my work.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> A universal scaling law of intra-urban inequality — <a href="https://doi.org/10.1038/s41467-026-73015-1" target="_blank">10.1038/s41467-026-73015-1</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>⑤ Use the law to set instrument targets</h3>
+      <p><span class="lab paper">Extending this paper</span>If performance saturates at a known noise level, that defines <strong>a target specification for new instruments</strong>.</p>
+      <p><span class="lab mine">Added value to my research</span>Working backwards from analytic needs to measurement requirements is a practice I use.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> The spatiotemporal scaling laws of urban population dynamics — <a href="https://doi.org/10.1038/s41467-025-58286-4" target="_blank">10.1038/s41467-025-58286-4</a></div>
+    </div>
+
+  </section>
+
+  <footer>
+    <div>AI Digest · generated by Claude from public metadata, abstract, and reference data · Nature Thinking Corpus</div>
+    <div class="disclaimer">This page is an AI-assisted research interpretation and may contain errors; consult the original article. Figure copyright belongs to Springer Nature; shown here for academic citation only.</div>
+  </footer>
+
+</div>
+</body>
+</html>

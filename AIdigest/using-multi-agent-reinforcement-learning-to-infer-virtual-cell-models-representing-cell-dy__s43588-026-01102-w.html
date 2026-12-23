@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Using multi-agent reinforcement learning to infer virtual cell models representing cell dynamics and interactions with CellTRIP — AI Digest</title>
+<meta name="description" content="AI Digest: Using multi-agent reinforcement learning to infer virtual cell models representing cell dynamics and interactions with CellTRIP (Nature Computational Science, 2026)">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2530; --muted:#5b6675;
+    --line:#e6e9ee; --accent:#2c6e8f; --accent-soft:#eaf2f6;
+    --warm:#c4582f; --warm-soft:#fbeee7; --green:#3a7d5d; --green-soft:#e9f3ee;
+    --radius:14px; --maxw:920px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:32px 20px 80px}
+
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:13px;color:var(--muted)}
+  .top a{color:var(--muted)}
+
+  header.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 32px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .tag{font-size:12px;font-weight:600;letter-spacing:.02em;padding:4px 10px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent)}
+  .tag.journal{background:#1c2530;color:#fff}
+  h1{font-size:26px;line-height:1.35;margin:0 0 14px;letter-spacing:-.01em}
+  .meta{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted);margin-top:6px}
+  .meta b{color:var(--ink);font-weight:600}
+  .meta .authors{flex-basis:100%}
+
+  .tldr{margin-top:22px;background:var(--green-soft);border-left:4px solid var(--green);
+    border-radius:8px;padding:16px 18px}
+  .tldr .label{font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em}
+  .tldr p{margin:6px 0 0;font-size:16px}
+
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 28px;margin-top:18px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+  .sec-head .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);font-size:16px;flex:none}
+  .sec-head h2{font-size:18px;margin:0;letter-spacing:-.01em}
+  section.card p{margin:10px 0}
+  section.card ul{margin:10px 0;padding-left:20px}
+  section.card li{margin:6px 0}
+
+  .why-nature .ico{background:#1c2530;color:#fff}
+  .expand .ico{background:var(--warm-soft);color:var(--warm)}
+  .expand{border-color:#f0ddd2;background:linear-gradient(180deg,#fffdfb,#fff)}
+
+  .kv{display:grid;grid-template-columns:160px 1fr;gap:10px 16px;margin-top:8px}
+  .kv dt{font-weight:600;color:var(--muted);font-size:14px}
+  .kv dd{margin:0}
+  .src-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  .src-table th,.src-table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .src-table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+  .src-table tr:last-child td{border-bottom:none}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+    background:#f0f2f5;padding:1px 6px;border-radius:5px}
+
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
+  figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc}
+  figure img{width:100%;display:block;background:#eef1f4;min-height:120px}
+  figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+  figcaption b{color:var(--ink)}
+  .no-table{font-size:14px;color:var(--muted);font-style:italic}
+
+  .idea{border:1px solid #f0ddd2;border-radius:10px;padding:14px 16px;margin:12px 0;background:#fff}
+  .idea h3{margin:0 0 6px;font-size:15px;color:var(--warm)}
+  .idea p{margin:4px 0;font-size:15px}
+  .link-mine{font-size:13px;color:var(--muted);margin-top:6px}
+  .idea .ref{margin-top:10px;padding-top:8px;border-top:1px dashed #ecd9cd;font-size:12.5px;color:var(--muted)}
+  .idea .ref b{color:var(--ink);font-weight:600}
+  .idea .ref a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .idea .lab{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 7px;border-radius:5px;margin-right:6px;vertical-align:1px}
+  .idea .lab.paper{background:var(--accent-soft);color:var(--accent)}
+  .idea .lab.mine{background:var(--warm-soft);color:var(--warm)}
+
+  footer{margin-top:30px;text-align:center;font-size:12px;color:var(--muted)}
+  .disclaimer{margin-top:8px;font-size:11px;color:#9aa4b1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a href="./index.html">← Back to AI Digest list</a>
+    <span>Place-XAI · Nature Thinking</span>
+  </div>
+
+  <header class="hero">
+    <div class="tags">
+      <span class="tag journal">Nature Computational Science</span>
+      <span class="tag">Virtual cells</span>
+      <span class="tag">Reinforcement learning</span>
+      <span class="tag">Single-cell data</span>
+    </div>
+    <h1>Using multi-agent reinforcement learning to infer virtual cell models representing cell dynamics and interactions with CellTRIP</h1>
+    <div class="meta">
+      <span class="authors">Noah Cohen Kalafut · Chenfeng He · Jie Sheng · Pramod Bharadwaj Chandrashekar · Jerome Choi · Daifeng Wang</span>
+      <span><b>Published</b> 2026-12-21</span>
+      <span><b>DOI</b> <a href="https://doi.org/10.1038/s43588-026-01102-w" target="_blank">10.1038/s43588-026-01102-w</a></span>
+      <span><b>Source</b> <a href="https://www.nature.com/articles/s43588-026-01102-w" target="_blank">nature.com ↗</a></span>
+    </div>
+
+    <div class="tldr">
+      <div class="label">Core Conclusion</div>
+      <p>CellTRIP models cells as <strong>individual agents in a multi-agent reinforcement learning environment</strong>, optimised with self-attention and targeted rewards, to infer a virtual cell model that simulates the <strong>dynamics</strong> underlying single-cell data rather than static representations. It predicted developmental expression changes after drug treatment in cancer cells, reconstructed <strong>Drosophila embryonic development spatiotemporally</strong>, and supports <strong>in silico perturbation</strong> to prioritise genes.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">★</span><h2>Why It Matters</h2></div>
+    <ul>
+      <li><b>Dynamics, not snapshots.</b> Existing virtual cell representations are static.</li>
+      <li><b>Cells as agents.</b> Interaction between cells is modelled explicitly.</li>
+      <li><b>Interactive and manipulable.</b> In silico perturbation prioritises relevant genes.</li>
+      <li><b>Spatial and temporal together.</b> Demonstrated on embryonic development reconstruction.</li>
+    </ul>
+  </section>
+
+  <section class="card why-nature">
+    <div class="sec-head"><span class="ico">N</span><h2>Why Nature (Editorial Fit)</h2></div>
+    <ul>
+      <li><b>Conceptual fit:</b> agents for entities that interact locally.</li>
+      <li><b>Broad demonstration:</b> simulated data, mouse cortex, drug response and fly development.</li>
+      <li><b>Usable tool:</b> interactive perturbation for hypothesis generation.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⛁</span><h2>Core Data — Sources &amp; Volume</h2></div>
+    <dl class="kv">
+      <dt>Method</dt><dd>CellTRIP: multi-agent reinforcement learning inferring a virtual cell model</dd>
+      <dt>Representation</dt><dd>Cells as individual agents, optimised with self-attention and targeted rewards</dd>
+      <dt>Applications</dt><dd>Gene prioritisation and knockdown, spatial imputation, drug response prediction, developmental reconstruction</dd>
+      <dt>Case studies</dt><dd>Adult mouse frontal cortex; trametinib in cancer cells; developing <em>Drosophila</em></dd>
+      <dt>Capability</dt><dd>Interactive in silico perturbation to prioritise spatially and temporally relevant genes</dd>
+      <dt>Availability</dt><dd>Code on GitHub; simulation data via dyngen; public expression and spatial datasets</dd>
+    </dl>
+
+    <table class="src-table">
+      <thead><tr><th>Dataset</th><th>Role</th><th>Volume / Scope</th><th>Access</th></tr></thead>
+      <tbody>
+        <tr><td>CellTRIP code</td><td>Reproduction</td><td>Method implementation</td><td><a href="https://github.com/daifengwanglab/CellTRIP" target="_blank">github.com</a></td></tr>
+        <tr><td>stxBrain dataset</td><td>Mouse cortex expression and spatial data</td><td>Available in Seurat</td><td>Seurat data package</td></tr>
+        <tr><td>Gene Expression Omnibus</td><td>Validation taxonomy data</td><td>Adult mouse cortical cells</td><td><a href="https://www.ncbi.nlm.nih.gov/geo/" target="_blank">ncbi.nlm.nih.gov</a></td></tr>
+      </tbody>
+    </table>
+    <p class="no-table" style="margin-top:12px">Note: simulated data are generated with dyngen, so some validation is against synthetic ground truth rather than measurement.</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⚙</span><h2>Core Methods</h2></div>
+    <ul>
+      <li><b>Multi-agent reinforcement learning:</b> cells as agents in a shared environment.</li>
+      <li><b>Self-attention and targeted rewards:</b> optimisation of agent policies.</li>
+      <li><b>Benchmarking:</b> on simulated and real expression datasets.</li>
+      <li><b>Spatial imputation:</b> single-cell spatial reconstruction.</li>
+      <li><b>In silico perturbation:</b> gene knockdown and interpolation of missing time points.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">▦</span><h2>Core Figures &amp; Tables</h2></div>
+    <div class="figs">
+      <figure>
+        <a href="assets/using-multi-agent-reinforcement-learning-to-infer-virtual-cell-models-representing-cell-dy__s43588-026-01102-w/fig1.png" target="_blank">
+        <img src="assets/using-multi-agent-reinforcement-learning-to-infer-virtual-cell-models-representing-cell-dy__s43588-026-01102-w/fig1.png" alt="Fig.1 CellTRIP model overview." loading="lazy"></a>
+        <figcaption><b>Fig. 1</b> CellTRIP model overview.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/using-multi-agent-reinforcement-learning-to-infer-virtual-cell-models-representing-cell-dy__s43588-026-01102-w/fig2.png" target="_blank">
+        <img src="assets/using-multi-agent-reinforcement-learning-to-infer-virtual-cell-models-representing-cell-dy__s43588-026-01102-w/fig2.png" alt="Fig.2 Gene prioritisation and knockdown on simulated data." loading="lazy"></a>
+        <figcaption><b>Fig. 2</b> Gene prioritisation and knockdown on simulated data.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/using-multi-agent-reinforcement-learning-to-infer-virtual-cell-models-representing-cell-dy__s43588-026-01102-w/fig3.png" target="_blank">
+        <img src="assets/using-multi-agent-reinforcement-learning-to-infer-virtual-cell-models-representing-cell-dy__s43588-026-01102-w/fig3.png" alt="Fig.3 Spatial imputation and gene prioritisation in mouse frontal cortex." loading="lazy"></a>
+        <figcaption><b>Fig. 3</b> Spatial imputation and gene prioritisation in mouse frontal cortex.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/using-multi-agent-reinforcement-learning-to-infer-virtual-cell-models-representing-cell-dy__s43588-026-01102-w/fig4.png" target="_blank">
+        <img src="assets/using-multi-agent-reinforcement-learning-to-infer-virtual-cell-models-representing-cell-dy__s43588-026-01102-w/fig4.png" alt="Fig.4 Perturbation prediction and missing time point recovery in cancer cells." loading="lazy"></a>
+        <figcaption><b>Fig. 4</b> Perturbation prediction and missing time point recovery in cancer cells.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/using-multi-agent-reinforcement-learning-to-infer-virtual-cell-models-representing-cell-dy__s43588-026-01102-w/fig5.png" target="_blank">
+        <img src="assets/using-multi-agent-reinforcement-learning-to-infer-virtual-cell-models-representing-cell-dy__s43588-026-01102-w/fig5.png" alt="Fig.5 Spatiotemporal developmental imputation and knockdown in Drosophila." loading="lazy"></a>
+        <figcaption><b>Fig. 5</b> Spatiotemporal developmental imputation and knockdown in Drosophila.</figcaption>
+      </figure>
+    </div>
+    <p class="no-table">Tables: no main-text tables captured in the corpus record.</p>
+  </section>
+
+  <section class="card expand">
+    <div class="sec-head"><span class="ico">✦</span><h2>Expanded Ideas <span style="font-size:12px;color:var(--muted);font-weight:500">— this paper&#39;s extensibility &amp; added value to my research</span></h2></div>
+    <p style="color:var(--muted);font-size:14px">Each idea stays anchored to <em>this</em> paper: first how the paper itself could be extended (drawing on our corpus), then the added value for my research lines (<a href="https://migis.net/about" target="_blank">migis.net</a> — GeoAI, 2SFCA/R2SFCA accessibility, explainable &amp; physics-informed graph learning, facility-location optimization).</p>
+
+    <div class="idea">
+      <h3>① Transfer the agent formulation to spatial units</h3>
+      <p><span class="lab paper">Extending this paper</span>Entities that move and interact locally in a shared environment describe <strong>households, firms and vehicles</strong> as readily as cells.</p>
+      <p><span class="lab mine">Added value to my research</span>Agent-based spatial modelling is a method I use directly.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Continual integration of single-cell multimodal data with MIRACLE — <a href="https://doi.org/10.1038/s43588-026-01030-9" target="_blank">10.1038/s43588-026-01030-9</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>② Validate perturbation predictions experimentally</h3>
+      <p><span class="lab paper">Extending this paper</span>In silico knockdown prioritises genes; <strong>experimental confirmation</strong> of a sample would calibrate the prioritisation.</p>
+      <p><span class="lab mine">Added value to my research</span>Grounding simulation-derived priorities in measurement is a principle of mine.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> An operational perturbation proteomics-based virtual cell model — <a href="https://doi.org/10.1038/s41586-026-11001-9" target="_blank">10.1038/s41586-026-11001-9</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>③ Separate dynamics from reconstruction</h3>
+      <p><span class="lab paper">Extending this paper</span>Spatiotemporal reconstruction may succeed without the learned dynamics being correct; <strong>held-out dynamic prediction</strong> tests the mechanism.</p>
+      <p><span class="lab mine">Added value to my research</span>Distinguishing fit from mechanism is central to my <strong>model validation</strong>.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Deep learning training dynamics analysis for single-cell data — <a href="https://doi.org/10.1038/s43588-024-00728-y" target="_blank">10.1038/s43588-024-00728-y</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>④ Report computational scaling</h3>
+      <p><span class="lab paper">Extending this paper</span>One agent per cell is expensive; <strong>runtime against cell count</strong> determines which datasets it can handle.</p>
+      <p><span class="lab mine">Added value to my research</span>Scalability measurement is part of how I evaluate methods for large data.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Universal cell embedding provides a foundation model for cell biology — <a href="https://doi.org/10.1038/s41586-026-10689-z" target="_blank">10.1038/s41586-026-10689-z</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>⑤ Make reward design transparent</h3>
+      <p><span class="lab paper">Extending this paper</span>Targeted rewards encode assumptions about what cells optimise, and those assumptions <strong>shape every result</strong>.</p>
+      <p><span class="lab mine">Added value to my research</span>Making objective assumptions explicit is something I insist on in agent models.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Machine learning for deciphering cell heterogeneity and gene regulation — <a href="https://doi.org/10.1038/s43588-021-00038-7" target="_blank">10.1038/s43588-021-00038-7</a></div>
+    </div>
+
+  </section>
+
+  <footer>
+    <div>AI Digest · generated by Claude from public metadata, abstract, and reference data · Nature Thinking Corpus</div>
+    <div class="disclaimer">This page is an AI-assisted research interpretation and may contain errors; consult the original article. Figure copyright belongs to Springer Nature; shown here for academic citation only.</div>
+  </footer>
+
+</div>
+</body>
+</html>

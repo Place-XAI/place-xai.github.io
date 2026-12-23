@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generative molecular design needs oracle grounding — AI Digest</title>
+<meta name="description" content="AI Digest: Generative molecular design needs oracle grounding (Nature Computational Science, 2026)">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2530; --muted:#5b6675;
+    --line:#e6e9ee; --accent:#2c6e8f; --accent-soft:#eaf2f6;
+    --warm:#c4582f; --warm-soft:#fbeee7; --green:#3a7d5d; --green-soft:#e9f3ee;
+    --radius:14px; --maxw:920px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:32px 20px 80px}
+
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:13px;color:var(--muted)}
+  .top a{color:var(--muted)}
+
+  header.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 32px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .tag{font-size:12px;font-weight:600;letter-spacing:.02em;padding:4px 10px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent)}
+  .tag.journal{background:#1c2530;color:#fff}
+  h1{font-size:26px;line-height:1.35;margin:0 0 14px;letter-spacing:-.01em}
+  .meta{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted);margin-top:6px}
+  .meta b{color:var(--ink);font-weight:600}
+  .meta .authors{flex-basis:100%}
+
+  .tldr{margin-top:22px;background:var(--green-soft);border-left:4px solid var(--green);
+    border-radius:8px;padding:16px 18px}
+  .tldr .label{font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em}
+  .tldr p{margin:6px 0 0;font-size:16px}
+
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 28px;margin-top:18px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+  .sec-head .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);font-size:16px;flex:none}
+  .sec-head h2{font-size:18px;margin:0;letter-spacing:-.01em}
+  section.card p{margin:10px 0}
+  section.card ul{margin:10px 0;padding-left:20px}
+  section.card li{margin:6px 0}
+
+  .why-nature .ico{background:#1c2530;color:#fff}
+  .expand .ico{background:var(--warm-soft);color:var(--warm)}
+  .expand{border-color:#f0ddd2;background:linear-gradient(180deg,#fffdfb,#fff)}
+
+  .kv{display:grid;grid-template-columns:160px 1fr;gap:10px 16px;margin-top:8px}
+  .kv dt{font-weight:600;color:var(--muted);font-size:14px}
+  .kv dd{margin:0}
+  .src-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  .src-table th,.src-table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .src-table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+  .src-table tr:last-child td{border-bottom:none}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+    background:#f0f2f5;padding:1px 6px;border-radius:5px}
+
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
+  figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc}
+  figure img{width:100%;display:block;background:#eef1f4;min-height:120px}
+  figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+  figcaption b{color:var(--ink)}
+  .no-table{font-size:14px;color:var(--muted);font-style:italic}
+
+  .idea{border:1px solid #f0ddd2;border-radius:10px;padding:14px 16px;margin:12px 0;background:#fff}
+  .idea h3{margin:0 0 6px;font-size:15px;color:var(--warm)}
+  .idea p{margin:4px 0;font-size:15px}
+  .link-mine{font-size:13px;color:var(--muted);margin-top:6px}
+  .idea .ref{margin-top:10px;padding-top:8px;border-top:1px dashed #ecd9cd;font-size:12.5px;color:var(--muted)}
+  .idea .ref b{color:var(--ink);font-weight:600}
+  .idea .ref a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .idea .lab{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 7px;border-radius:5px;margin-right:6px;vertical-align:1px}
+  .idea .lab.paper{background:var(--accent-soft);color:var(--accent)}
+  .idea .lab.mine{background:var(--warm-soft);color:var(--warm)}
+
+  footer{margin-top:30px;text-align:center;font-size:12px;color:var(--muted)}
+  .disclaimer{margin-top:8px;font-size:11px;color:#9aa4b1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a href="./index.html">← Back to AI Digest list</a>
+    <span>Place-XAI · Nature Thinking</span>
+  </div>
+
+  <header class="hero">
+    <div class="tags">
+      <span class="tag journal">Nature Computational Science</span>
+      <span class="tag">Generative design</span>
+      <span class="tag">Oracles</span>
+      <span class="tag">Position piece</span>
+    </div>
+    <h1>Generative molecular design needs oracle grounding</h1>
+    <div class="meta">
+      <span class="authors">Sarina Kopf · Philippe Schwaller</span>
+      <span><b>Published</b> 2026-11-19</span>
+      <span><b>DOI</b> <a href="https://doi.org/10.1038/s43588-026-01082-x" target="_blank">10.1038/s43588-026-01082-x</a></span>
+      <span><b>Source</b> <a href="https://www.nature.com/articles/s43588-026-01082-x" target="_blank">nature.com ↗</a></span>
+    </div>
+
+    <div class="tldr">
+      <div class="label">Core Conclusion</div>
+      <p>Generative molecular design is steered by <strong>oracles</strong>, computational proxies for experimental goals that models learn to exploit. The argument is for <strong>oracle grounding</strong>: using experiments to diagnose and correct oracle failures, so generative models discover not only new molecules but <strong>new chemistry</strong>.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">★</span><h2>Why It Matters</h2></div>
+    <ul>
+      <li><b>Names the real failure.</b> Models optimise the proxy, not the goal.</li>
+      <li><b>Shifts where effort goes.</b> Improving oracles may matter more than improving generators.</li>
+      <li><b>Experiments as diagnosis.</b> Laboratory work is framed as correcting the objective, not just testing outputs.</li>
+      <li><b>Raises the ambition.</b> Corrected oracles could yield new chemistry, not only new molecules.</li>
+    </ul>
+  </section>
+
+  <section class="card why-nature">
+    <div class="sec-head"><span class="ico">N</span><h2>Why Nature (Editorial Fit)</h2></div>
+    <ul>
+      <li><b>Conceptual correction:</b> addresses a widespread methodological blind spot.</li>
+      <li><b>Actionable:</b> prescribes a concrete practice.</li>
+      <li><b>Broadly applicable:</b> any proxy-guided generative pipeline faces this.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⛁</span><h2>Core Data — Sources &amp; Volume</h2></div>
+    <dl class="kv">
+      <dt>Core concept</dt><dd>Oracles: computational proxies of experimental goals</dd>
+      <dt>Problem</dt><dd>Generative models exploit oracle failures rather than achieving the real objective</dd>
+      <dt>Proposal</dt><dd>Oracle grounding: experiments diagnose and correct oracle failures</dd>
+      <dt>Ambition</dt><dd>Discovery of new chemistry, not only new molecules</dd>
+    </dl>
+
+    <table class="src-table">
+      <thead><tr><th>Dataset</th><th>Role</th><th>Volume / Scope</th><th>Access</th></tr></thead>
+      <tbody>
+        <tr><td>Reviewed literature</td><td>Evidence base</td><td>Generative molecular design practice</td><td>Cited in the article</td></tr>
+      </tbody>
+    </table>
+    <p class="no-table" style="margin-top:12px">Note: this is a brief communication arguing a position; the local record holds its abstract and figure caption.</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⚙</span><h2>Core Methods</h2></div>
+    <ul>
+      <li><b>Conceptual analysis:</b> the role of oracles in guiding generative design.</li>
+      <li><b>Failure diagnosis framing:</b> experiments as correction of the objective, not only validation.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">▦</span><h2>Core Figures &amp; Tables</h2></div>
+    <div class="figs">
+      <figure>
+        <a href="assets/generative-molecular-design-needs-oracle-grounding__s43588-026-01082-x/fig1.png" target="_blank">
+        <img src="assets/generative-molecular-design-needs-oracle-grounding__s43588-026-01082-x/fig1.png" alt="Fig.1 Oracle grounding anchors generative design in experimental reality." loading="lazy"></a>
+        <figcaption><b>Fig. 1</b> Oracle grounding anchors generative design in experimental reality.</figcaption>
+      </figure>
+    </div>
+    <p class="no-table">Tables: no main-text tables captured in the corpus record.</p>
+  </section>
+
+  <section class="card expand">
+    <div class="sec-head"><span class="ico">✦</span><h2>Expanded Ideas <span style="font-size:12px;color:var(--muted);font-weight:500">— this paper&#39;s extensibility &amp; added value to my research</span></h2></div>
+    <p style="color:var(--muted);font-size:14px">Each idea stays anchored to <em>this</em> paper: first how the paper itself could be extended (drawing on our corpus), then the added value for my research lines (<a href="https://migis.net/about" target="_blank">migis.net</a> — GeoAI, 2SFCA/R2SFCA accessibility, explainable &amp; physics-informed graph learning, facility-location optimization).</p>
+
+    <div class="idea">
+      <h3>① Apply the critique to spatial objectives</h3>
+      <p><span class="lab paper">Extending this paper</span>Urban optimisation also runs on proxies — accessibility indices, travel-time surfaces — that models can exploit. <strong>Grounding those proxies in observed outcomes</strong> is the same move.</p>
+      <p><span class="lab mine">Added value to my research</span>Validating accessibility proxies against realised use is central to my <strong>2SFCA</strong> work.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Machine learning-aided generative molecular design — <a href="https://doi.org/10.1038/s42256-024-00843-5" target="_blank">10.1038/s42256-024-00843-5</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>② Detect oracle exploitation automatically</h3>
+      <p><span class="lab paper">Extending this paper</span>Exploitation could be flagged by <strong>disagreement between multiple oracles</strong> or by outputs in regions where the oracle was never validated.</p>
+      <p><span class="lab mine">Added value to my research</span>Out-of-domain detection is a safeguard I build into applied models.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Enhancing materials discovery with valence-constrained design in generative modeling — <a href="https://doi.org/10.1038/s43588-026-01037-2" target="_blank">10.1038/s43588-026-01037-2</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>③ Budget experiments for diagnosis</h3>
+      <p><span class="lab paper">Extending this paper</span>If experiments correct oracles, some budget should go to <strong>probing oracle weaknesses</strong> rather than only testing top candidates.</p>
+      <p><span class="lab mine">Added value to my research</span>Allocating sampling effort between exploitation and diagnosis is an <strong>experimental design</strong> question I work on.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> SynGFN: learning across chemical space with generative flow-based molecular discovery — <a href="https://doi.org/10.1038/s43588-025-00902-w" target="_blank">10.1038/s43588-025-00902-w</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>④ Version and track oracles</h3>
+      <p><span class="lab paper">Extending this paper</span>If oracles change as they are corrected, <strong>results must be versioned against them</strong> or comparisons become meaningless.</p>
+      <p><span class="lab mine">Added value to my research</span>Provenance tracking is part of my <strong>reproducible research</strong> practice.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> AI needs meaningful versioning — <a href="https://doi.org/10.1038/s42256-026-01323-8" target="_blank">10.1038/s42256-026-01323-8</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>⑤ Report oracle validity ranges</h3>
+      <p><span class="lab paper">Extending this paper</span>Every oracle has a domain where it was validated; <strong>stating that range</strong> would prevent generation outside it.</p>
+      <p><span class="lab mine">Added value to my research</span>Declaring the valid domain of a model is something I insist on.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Machine-guided path sampling to discover mechanisms of molecular self-organization — <a href="https://doi.org/10.1038/s43588-023-00428-z" target="_blank">10.1038/s43588-023-00428-z</a></div>
+    </div>
+
+  </section>
+
+  <footer>
+    <div>AI Digest · generated by Claude from public metadata, abstract, and reference data · Nature Thinking Corpus</div>
+    <div class="disclaimer">This page is an AI-assisted research interpretation and may contain errors; consult the original article. Figure copyright belongs to Springer Nature; shown here for academic citation only.</div>
+  </footer>
+
+</div>
+</body>
+</html>

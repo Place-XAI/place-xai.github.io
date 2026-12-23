@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rapid patient-specific neural networks for X-ray to volume registration — AI Digest</title>
+<meta name="description" content="AI Digest: Rapid patient-specific neural networks for X-ray to volume registration (Nature, 2026)">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2530; --muted:#5b6675;
+    --line:#e6e9ee; --accent:#2c6e8f; --accent-soft:#eaf2f6;
+    --warm:#c4582f; --warm-soft:#fbeee7; --green:#3a7d5d; --green-soft:#e9f3ee;
+    --radius:14px; --maxw:920px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:32px 20px 80px}
+
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:13px;color:var(--muted)}
+  .top a{color:var(--muted)}
+
+  header.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 32px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .tag{font-size:12px;font-weight:600;letter-spacing:.02em;padding:4px 10px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent)}
+  .tag.journal{background:#1c2530;color:#fff}
+  h1{font-size:26px;line-height:1.35;margin:0 0 14px;letter-spacing:-.01em}
+  .meta{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted);margin-top:6px}
+  .meta b{color:var(--ink);font-weight:600}
+  .meta .authors{flex-basis:100%}
+
+  .tldr{margin-top:22px;background:var(--green-soft);border-left:4px solid var(--green);
+    border-radius:8px;padding:16px 18px}
+  .tldr .label{font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em}
+  .tldr p{margin:6px 0 0;font-size:16px}
+
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 28px;margin-top:18px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+  .sec-head .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);font-size:16px;flex:none}
+  .sec-head h2{font-size:18px;margin:0;letter-spacing:-.01em}
+  section.card p{margin:10px 0}
+  section.card ul{margin:10px 0;padding-left:20px}
+  section.card li{margin:6px 0}
+
+  .why-nature .ico{background:#1c2530;color:#fff}
+  .expand .ico{background:var(--warm-soft);color:var(--warm)}
+  .expand{border-color:#f0ddd2;background:linear-gradient(180deg,#fffdfb,#fff)}
+
+  .kv{display:grid;grid-template-columns:160px 1fr;gap:10px 16px;margin-top:8px}
+  .kv dt{font-weight:600;color:var(--muted);font-size:14px}
+  .kv dd{margin:0}
+  .src-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  .src-table th,.src-table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .src-table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+  .src-table tr:last-child td{border-bottom:none}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+    background:#f0f2f5;padding:1px 6px;border-radius:5px}
+
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
+  figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc}
+  figure img{width:100%;display:block;background:#eef1f4;min-height:120px}
+  figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+  figcaption b{color:var(--ink)}
+  .no-table{font-size:14px;color:var(--muted);font-style:italic}
+
+  .idea{border:1px solid #f0ddd2;border-radius:10px;padding:14px 16px;margin:12px 0;background:#fff}
+  .idea h3{margin:0 0 6px;font-size:15px;color:var(--warm)}
+  .idea p{margin:4px 0;font-size:15px}
+  .link-mine{font-size:13px;color:var(--muted);margin-top:6px}
+  .idea .ref{margin-top:10px;padding-top:8px;border-top:1px dashed #ecd9cd;font-size:12.5px;color:var(--muted)}
+  .idea .ref b{color:var(--ink);font-weight:600}
+  .idea .ref a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .idea .lab{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 7px;border-radius:5px;margin-right:6px;vertical-align:1px}
+  .idea .lab.paper{background:var(--accent-soft);color:var(--accent)}
+  .idea .lab.mine{background:var(--warm-soft);color:var(--warm)}
+
+  footer{margin-top:30px;text-align:center;font-size:12px;color:var(--muted)}
+  .disclaimer{margin-top:8px;font-size:11px;color:#9aa4b1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a href="./index.html">← Back to AI Digest list</a>
+    <span>Place-XAI · Nature Thinking</span>
+  </div>
+
+  <header class="hero">
+    <div class="tags">
+      <span class="tag journal">Nature</span>
+      <span class="tag">Medical imaging</span>
+      <span class="tag">Registration</span>
+      <span class="tag">Self-supervised</span>
+    </div>
+    <h1>Rapid patient-specific neural networks for X-ray to volume registration</h1>
+    <div class="meta">
+      <span class="authors">Vivek Gopalakrishnan · David-Dimitris Chlorogiannis · Andrew Abumoussa · Anna M. Larson · Nazim Haouchine · Darren B. Orbach · Sarah Frisken · Neel Dey · Polina Golland</span>
+      <span><b>Published</b> 2026-09-16</span>
+      <span><b>DOI</b> <a href="https://doi.org/10.1038/s41586-026-11045-x" target="_blank">10.1038/s41586-026-11045-x</a></span>
+      <span><b>Source</b> <a href="https://www.nature.com/articles/s41586-026-11045-x" target="_blank">nature.com ↗</a></span>
+    </div>
+
+    <div class="tldr">
+      <div class="label">Core Conclusion</div>
+      <p>xvr trains <strong>patient-specific neural networks</strong> for 2D/3D X-ray-to-volume registration using physics-based simulation from the patient's own preoperative scan, so <strong>no manual annotation is needed</strong>. A foundation model pretrained on thousands of whole-body scans adapts to any anatomical region with <strong>5 minutes of fine-tuning</strong>, and is evaluated on real fluoroscopy at the largest scale reported.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">★</span><h2>Why It Matters</h2></div>
+    <ul>
+      <li><b>Removes the labelling bottleneck.</b> Training data are simulated from the patient's own scan.</li>
+      <li><b>Generalises across anatomy.</b> Earlier deep models were confined to the region they were trained on.</li>
+      <li><b>Fast enough for the clinic.</b> Five minutes of adaptation fits a preoperative workflow.</li>
+      <li><b>Tested on real fluoroscopy.</b> Much prior work relies on synthetic evaluation.</li>
+    </ul>
+  </section>
+
+  <section class="card why-nature">
+    <div class="sec-head"><span class="ico">N</span><h2>Why Nature (Editorial Fit)</h2></div>
+    <ul>
+      <li><b>Practical clinical problem:</b> alignment underpins image-guided intervention and surgical robotics.</li>
+      <li><b>Methodological combination:</b> self-supervision, differentiable rendering and gradient-based refinement.</li>
+      <li><b>Large real-world evaluation:</b> across public clinical datasets.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⛁</span><h2>Core Data — Sources &amp; Volume</h2></div>
+    <dl class="kv">
+      <dt>Task</dt><dd>2D/3D registration of preoperative CT or MRI to intraoperative X-ray fluoroscopy</dd>
+      <dt>Training data</dt><dd>Generated by physics-based differentiable rendering from the patient's own scan</dd>
+      <dt>Foundation model</dt><dd>Pretrained on thousands of whole-body scans</dd>
+      <dt>Adaptation</dt><dd><strong>5 minutes</strong> of patient-specific fine-tuning</dd>
+      <dt>Evaluation datasets</dt><dd>DeepFluoro, Femur and Ljubljana</dd>
+      <dt>Availability</dt><dd>Public evaluation datasets; remixed versions released with permission</dd>
+    </dl>
+
+    <table class="src-table">
+      <thead><tr><th>Dataset</th><th>Role</th><th>Volume / Scope</th><th>Access</th></tr></thead>
+      <tbody>
+        <tr><td>DeepFluoro</td><td>Real fluoroscopy evaluation</td><td>Public</td><td><a href="https://doi.org/10.7281/T1/IFSXNV" target="_blank">doi.org</a></td></tr>
+        <tr><td>Femur dataset</td><td>Evaluation</td><td>Public</td><td><a href="https://zenodo.org/records/15753063" target="_blank">zenodo.org</a></td></tr>
+        <tr><td>Ljubljana dataset</td><td>Evaluation</td><td>Public</td><td><a href="https://lit.fe.uni-lj.si/en/research/resources/3D-2D-GS-CA" target="_blank">lit.fe.uni-lj.si</a></td></tr>
+      </tbody>
+    </table>
+    <p class="no-table" style="margin-top:12px">Note: the local record holds the abstract, captions and data statement, so accuracy figures from the full text are not quoted here.</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⚙</span><h2>Core Methods</h2></div>
+    <ul>
+      <li><b>Physics-based differentiable rendering:</b> simulates X-ray projections from the patient's volume.</li>
+      <li><b>Self-supervised training:</b> no manual annotation required.</li>
+      <li><b>Foundation-model pretraining:</b> whole-body scans provide a general initialisation.</li>
+      <li><b>Patient-specific fine-tuning:</b> rapid adaptation to the individual.</li>
+      <li><b>Differentiable pose refinement:</b> gradient-based optimisation at inference.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">▦</span><h2>Core Figures &amp; Tables</h2></div>
+    <div class="figs">
+      <figure>
+        <a href="assets/rapid-patient-specific-neural-networks-for-x-ray-to-volume-registration__s41586-026-11045-x/fig1.png" target="_blank">
+        <img src="assets/rapid-patient-specific-neural-networks-for-x-ray-to-volume-registration__s41586-026-11045-x/fig1.png" alt="Fig.1 xvr trains patient-specific networks for intraoperative registration." loading="lazy"></a>
+        <figcaption><b>Fig. 1</b> xvr trains patient-specific networks for intraoperative registration.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/rapid-patient-specific-neural-networks-for-x-ray-to-volume-registration__s41586-026-11045-x/fig2.png" target="_blank">
+        <img src="assets/rapid-patient-specific-neural-networks-for-x-ray-to-volume-registration__s41586-026-11045-x/fig2.png" alt="Fig.2 Foundation-model training with physics-based differentiable rendering." loading="lazy"></a>
+        <figcaption><b>Fig. 2</b> Foundation-model training with physics-based differentiable rendering.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/rapid-patient-specific-neural-networks-for-x-ray-to-volume-registration__s41586-026-11045-x/fig3.png" target="_blank">
+        <img src="assets/rapid-patient-specific-neural-networks-for-x-ray-to-volume-registration__s41586-026-11045-x/fig3.png" alt="Fig.3 Patient-specific fine-tuning in five minutes." loading="lazy"></a>
+        <figcaption><b>Fig. 3</b> Patient-specific fine-tuning in five minutes.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/rapid-patient-specific-neural-networks-for-x-ray-to-volume-registration__s41586-026-11045-x/fig4.png" target="_blank">
+        <img src="assets/rapid-patient-specific-neural-networks-for-x-ray-to-volume-registration__s41586-026-11045-x/fig4.png" alt="Fig.4 Differentiable pose refinement." loading="lazy"></a>
+        <figcaption><b>Fig. 4</b> Differentiable pose refinement.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/rapid-patient-specific-neural-networks-for-x-ray-to-volume-registration__s41586-026-11045-x/fig5.png" target="_blank">
+        <img src="assets/rapid-patient-specific-neural-networks-for-x-ray-to-volume-registration__s41586-026-11045-x/fig5.png" alt="Fig.5 Generalisation to real clinical data." loading="lazy"></a>
+        <figcaption><b>Fig. 5</b> Generalisation to real clinical data.</figcaption>
+      </figure>
+    </div>
+    <p class="no-table">Tables: no main-text tables captured in the corpus record.</p>
+  </section>
+
+  <section class="card expand">
+    <div class="sec-head"><span class="ico">✦</span><h2>Expanded Ideas <span style="font-size:12px;color:var(--muted);font-weight:500">— this paper&#39;s extensibility &amp; added value to my research</span></h2></div>
+    <p style="color:var(--muted);font-size:14px">Each idea stays anchored to <em>this</em> paper: first how the paper itself could be extended (drawing on our corpus), then the added value for my research lines (<a href="https://migis.net/about" target="_blank">migis.net</a> — GeoAI, 2SFCA/R2SFCA accessibility, explainable &amp; physics-informed graph learning, facility-location optimization).</p>
+
+    <div class="idea">
+      <h3>① Borrow simulation-based self-supervision</h3>
+      <p><span class="lab paper">Extending this paper</span>Training labels come from a physical forward model rather than annotation. The same trick suits <strong>remote sensing</strong>, where sensor physics is known.</p>
+      <p><span class="lab mine">Added value to my research</span>Simulation-generated supervision could reduce labelling needs in my <strong>geospatial modelling</strong>.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Training of physical neural networks — <a href="https://doi.org/10.1038/s41586-025-09384-2" target="_blank">10.1038/s41586-025-09384-2</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>② Report failure modes, not only accuracy</h3>
+      <p><span class="lab paper">Extending this paper</span>Registration errors can be catastrophic intraoperatively. <strong>Per-case confidence and abstention</strong> would be as valuable as mean accuracy.</p>
+      <p><span class="lab mine">Added value to my research</span>Decision-relevant uncertainty is the standard I hold applied models to.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Merlin: a computed tomography vision–language foundation model and dataset — <a href="https://doi.org/10.1038/s41586-026-10181-8" target="_blank">10.1038/s41586-026-10181-8</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>③ Measure where the five minutes fits</h3>
+      <p><span class="lab paper">Extending this paper</span>Patient-specific training must happen somewhere. <strong>Workflow and compute placement</strong> determine whether smaller hospitals can use it.</p>
+      <p><span class="lab mine">Added value to my research</span>Infrastructure requirements shape <strong>who gets access</strong> to advanced care, which is my research line.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Random sketch learning for deep neural networks in edge computing — <a href="https://doi.org/10.1038/s43588-021-00039-6" target="_blank">10.1038/s43588-021-00039-6</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>④ Protect patient-specific models</h3>
+      <p><span class="lab paper">Extending this paper</span>A model fitted to one patient's anatomy may <strong>encode identifying information</strong>, raising privacy questions when shared.</p>
+      <p><span class="lab mine">Added value to my research</span>Privacy in person-specific models matters for my <strong>health data</strong> work.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Protecting patient privacy in clinical foundation models — <a href="https://doi.org/10.1126/science.aeh8575" target="_blank">10.1126/science.aeh8575</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>⑤ Extend to moving anatomy</h3>
+      <p><span class="lab paper">Extending this paper</span>Registration assumes a rigid relationship. Handling <strong>deformation and respiration</strong> would widen clinical use.</p>
+      <p><span class="lab mine">Added value to my research</span>Deformable alignment is methodologically close to <strong>spatiotemporal warping</strong> problems.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Connectome-constrained networks predict neural activity across the fly visual system — <a href="https://doi.org/10.1038/s41586-024-07939-3" target="_blank">10.1038/s41586-024-07939-3</a></div>
+    </div>
+
+  </section>
+
+  <footer>
+    <div>AI Digest · generated by Claude from public metadata, abstract, and reference data · Nature Thinking Corpus</div>
+    <div class="disclaimer">This page is an AI-assisted research interpretation and may contain errors; consult the original article. Figure copyright belongs to Springer Nature; shown here for academic citation only.</div>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Causal evidence that language models use confidence to drive behaviour — AI Digest</title>
+<meta name="description" content="AI Digest: Causal evidence that language models use confidence to drive behaviour (Nature Machine Intelligence, 2026)">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2530; --muted:#5b6675;
+    --line:#e6e9ee; --accent:#2c6e8f; --accent-soft:#eaf2f6;
+    --warm:#c4582f; --warm-soft:#fbeee7; --green:#3a7d5d; --green-soft:#e9f3ee;
+    --radius:14px; --maxw:920px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:32px 20px 80px}
+
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:13px;color:var(--muted)}
+  .top a{color:var(--muted)}
+
+  header.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 32px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .tag{font-size:12px;font-weight:600;letter-spacing:.02em;padding:4px 10px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent)}
+  .tag.journal{background:#1c2530;color:#fff}
+  h1{font-size:26px;line-height:1.35;margin:0 0 14px;letter-spacing:-.01em}
+  .meta{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted);margin-top:6px}
+  .meta b{color:var(--ink);font-weight:600}
+  .meta .authors{flex-basis:100%}
+
+  .tldr{margin-top:22px;background:var(--green-soft);border-left:4px solid var(--green);
+    border-radius:8px;padding:16px 18px}
+  .tldr .label{font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em}
+  .tldr p{margin:6px 0 0;font-size:16px}
+
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 28px;margin-top:18px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+  .sec-head .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);font-size:16px;flex:none}
+  .sec-head h2{font-size:18px;margin:0;letter-spacing:-.01em}
+  section.card p{margin:10px 0}
+  section.card ul{margin:10px 0;padding-left:20px}
+  section.card li{margin:6px 0}
+
+  .why-nature .ico{background:#1c2530;color:#fff}
+  .expand .ico{background:var(--warm-soft);color:var(--warm)}
+  .expand{border-color:#f0ddd2;background:linear-gradient(180deg,#fffdfb,#fff)}
+
+  .kv{display:grid;grid-template-columns:160px 1fr;gap:10px 16px;margin-top:8px}
+  .kv dt{font-weight:600;color:var(--muted);font-size:14px}
+  .kv dd{margin:0}
+  .src-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  .src-table th,.src-table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .src-table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+  .src-table tr:last-child td{border-bottom:none}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+    background:#f0f2f5;padding:1px 6px;border-radius:5px}
+
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
+  figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc}
+  figure img{width:100%;display:block;background:#eef1f4;min-height:120px}
+  figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+  figcaption b{color:var(--ink)}
+  .no-table{font-size:14px;color:var(--muted);font-style:italic}
+
+  .idea{border:1px solid #f0ddd2;border-radius:10px;padding:14px 16px;margin:12px 0;background:#fff}
+  .idea h3{margin:0 0 6px;font-size:15px;color:var(--warm)}
+  .idea p{margin:4px 0;font-size:15px}
+  .link-mine{font-size:13px;color:var(--muted);margin-top:6px}
+  .idea .ref{margin-top:10px;padding-top:8px;border-top:1px dashed #ecd9cd;font-size:12.5px;color:var(--muted)}
+  .idea .ref b{color:var(--ink);font-weight:600}
+  .idea .ref a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .idea .lab{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 7px;border-radius:5px;margin-right:6px;vertical-align:1px}
+  .idea .lab.paper{background:var(--accent-soft);color:var(--accent)}
+  .idea .lab.mine{background:var(--warm-soft);color:var(--warm)}
+
+  footer{margin-top:30px;text-align:center;font-size:12px;color:var(--muted)}
+  .disclaimer{margin-top:8px;font-size:11px;color:#9aa4b1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a href="./index.html">← Back to AI Digest list</a>
+    <span>Place-XAI · Nature Thinking</span>
+  </div>
+
+  <header class="hero">
+    <div class="tags">
+      <span class="tag journal">Nature Machine Intelligence</span>
+      <span class="tag">Large language models</span>
+      <span class="tag">Metacognition</span>
+      <span class="tag">Interpretability</span>
+    </div>
+    <h1>Causal evidence that language models use confidence to drive behaviour</h1>
+    <div class="meta">
+      <span class="authors">Dharshan Kumaran · Nathaniel Daw · Simon Osindero · Petar Veličković · Viorica Patraucean</span>
+      <span><b>Published</b> 2026-09-07</span>
+      <span><b>DOI</b> <a href="https://doi.org/10.1038/s42256-026-01293-x" target="_blank">10.1038/s42256-026-01293-x</a></span>
+      <span><b>Source</b> <a href="https://www.nature.com/articles/s42256-026-01293-x" target="_blank">nature.com ↗</a></span>
+    </div>
+
+    <div class="tldr">
+      <div class="label">Core Conclusion</div>
+      <p>Using a <strong>four-phase paradigm</strong> on SimpleQA multiple-choice questions, the authors show that LLMs use internal confidence to decide whether to answer or abstain. In GPT-4o, calibrated confidence predicted abstention with an effect size <strong>about 10 times larger</strong> than difficulty, retrieval or semantic features, with an implicit threshold near <strong>77%</strong>; <strong>activation steering</strong> in Gemma 3 27B causally shifted abstention, and <strong>verbal confidence</strong> independently predicted it across models.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">★</span><h2>Why It Matters</h2></div>
+    <ul>
+      <li><b>Causal, not correlational.</b> Steering confidence changed abstention, and mediation analysis identified confidence redistribution as the mechanism.</li>
+      <li><b>Two read-outs, one representation.</b> Log-probabilities and verbal confidence are both lossy views of a richer internal state.</li>
+      <li><b>Policy is adjustable.</b> Models followed instructed thresholds in Phase 4.</li>
+      <li><b>Safety relevance.</b> Abstaining when unsure matters for autonomous agents in high-stakes settings.</li>
+    </ul>
+  </section>
+
+  <section class="card why-nature">
+    <div class="sec-head"><span class="ico">N</span><h2>Why Nature (Editorial Fit)</h2></div>
+    <ul>
+      <li><b>Neuroscience-inspired design:</b> confidence formation and threshold policy as separable stages.</li>
+      <li><b>Several models:</b> GPT-4o, Gemma 3 27B, DeepSeek 671B and Qwen 80B.</li>
+      <li><b>Open data:</b> dataset released on OSF.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⛁</span><h2>Core Data — Sources &amp; Volume</h2></div>
+    <dl class="kv">
+      <dt>Task</dt><dd>Four-option multiple-choice questions from <strong>SimpleQA</strong></dd>
+      <dt>Phase 1 (GPT-4o)</dt><dd><strong>63.7%</strong> correct; temperature-scaled calibration ECE <strong>0.046</strong>, AUROC <strong>0.90</strong></dd>
+      <dt>Phase 2 (GPT-4o)</dt><dd><strong>30.0%</strong> correct, <strong>13.4%</strong> incorrect, <strong>56.6%</strong> abstention; implicit threshold ~<strong>77%</strong></dd>
+      <dt>Predictor strength</dt><dd>Confidence |β_std| = <strong>0.99</strong>, ~10× alternatives</dd>
+      <dt>Phase 3 (Gemma 3 27B)</dt><dd>Activation steering: coverage <strong>33.5% → 93.0%</strong>, answered accuracy <strong>59.2% → 53.7%</strong></dd>
+      <dt>Phase 4</dt><dd>Instructed thresholds; <strong>11,000</strong> queries over 1,000 questions</dd>
+    </dl>
+
+    <table class="src-table">
+      <thead><tr><th>Dataset</th><th>Role</th><th>Volume / Scope</th><th>Access</th></tr></thead>
+      <tbody>
+        <tr><td>SimpleQA questions</td><td>Evaluation items</td><td>1,000 unique questions per phase; separate 1,000 for calibration</td><td>Cited in the article</td></tr>
+        <tr><td>Study dataset</td><td>Model responses and analyses</td><td>All phases and models</td><td><a href="https://osf.io/resw4/overview?view_only=e96b5380edd04c64a37746b9b6ec7b49" target="_blank">osf.io</a></td></tr>
+      </tbody>
+    </table>
+    <p class="no-table" style="margin-top:12px">Note: activation steering and decoding require internal access and were done only on the open-weight Gemma 3 27B; GPT-4o analyses are behavioural.</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⚙</span><h2>Core Methods</h2></div>
+    <ul>
+      <li><b>Four-phase paradigm:</b> baseline confidence, natural abstention, steering, instructed thresholds.</li>
+      <li><b>Calibration:</b> temperature scaling of logits on a separate set.</li>
+      <li><b>Logistic modelling:</b> comparing confidence with difficulty, RAG scores and embeddings via AIC and likelihood ratio tests.</li>
+      <li><b>Activation steering and mediation:</b> causal test with cluster bootstrap CIs.</li>
+      <li><b>Activation decoding:</b> at the pre-answer token.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">▦</span><h2>Core Figures &amp; Tables</h2></div>
+    <div class="figs">
+      <figure>
+        <a href="assets/causal-evidence-that-language-models-use-confidence-to-drive-behaviour__s42256-026-01293-x/fig1.png" target="_blank">
+        <img src="assets/causal-evidence-that-language-models-use-confidence-to-drive-behaviour__s42256-026-01293-x/fig1.png" alt="Fig.1 Overview of the four phases of the abstention paradigm, and confidence–decision pathway." loading="lazy"></a>
+        <figcaption><b>Fig. 1</b> Overview of the four phases of the abstention paradigm, and confidence–decision pathway.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/causal-evidence-that-language-models-use-confidence-to-drive-behaviour__s42256-026-01293-x/fig2.png" target="_blank">
+        <img src="assets/causal-evidence-that-language-models-use-confidence-to-drive-behaviour__s42256-026-01293-x/fig2.png" alt="Fig.2 GPT-4o calibrated confidence predicts error rate (Phase 1) and abstention behaviour (Phase" loading="lazy"></a>
+        <figcaption><b>Fig. 2</b> GPT-4o calibrated confidence predicts error rate (Phase 1) and abstention behaviour (Phase 2).</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/causal-evidence-that-language-models-use-confidence-to-drive-behaviour__s42256-026-01293-x/fig3.png" target="_blank">
+        <img src="assets/causal-evidence-that-language-models-use-confidence-to-drive-behaviour__s42256-026-01293-x/fig3.png" alt="Fig.3 Effects of activation steering on abstention behaviour and calibrated confidence in Gemma " loading="lazy"></a>
+        <figcaption><b>Fig. 3</b> Effects of activation steering on abstention behaviour and calibrated confidence in Gemma 3 27B.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/causal-evidence-that-language-models-use-confidence-to-drive-behaviour__s42256-026-01293-x/fig4.png" target="_blank">
+        <img src="assets/causal-evidence-that-language-models-use-confidence-to-drive-behaviour__s42256-026-01293-x/fig4.png" alt="Fig.4 Gemma 3 27B parallel mediation analysis: confidence redistribution is the dominant mechani" loading="lazy"></a>
+        <figcaption><b>Fig. 4</b> Gemma 3 27B parallel mediation analysis: confidence redistribution is the dominant mechanism underlying steering effects.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/causal-evidence-that-language-models-use-confidence-to-drive-behaviour__s42256-026-01293-x/fig5.png" target="_blank">
+        <img src="assets/causal-evidence-that-language-models-use-confidence-to-drive-behaviour__s42256-026-01293-x/fig5.png" alt="Fig.5 Phase 4: GPT-4o abstention behaviour under explicit threshold instructions." loading="lazy"></a>
+        <figcaption><b>Fig. 5</b> Phase 4: GPT-4o abstention behaviour under explicit threshold instructions.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/causal-evidence-that-language-models-use-confidence-to-drive-behaviour__s42256-026-01293-x/fig6.png" target="_blank">
+        <img src="assets/causal-evidence-that-language-models-use-confidence-to-drive-behaviour__s42256-026-01293-x/fig6.png" alt="Fig.6 Proposed architecture for confidence-guided abstention." loading="lazy"></a>
+        <figcaption><b>Fig. 6</b> Proposed architecture for confidence-guided abstention.</figcaption>
+      </figure>
+    </div>
+    <p class="no-table">Tables: no main-text tables captured in the corpus record.</p>
+  </section>
+
+  <section class="card expand">
+    <div class="sec-head"><span class="ico">✦</span><h2>Expanded Ideas <span style="font-size:12px;color:var(--muted);font-weight:500">— this paper&#39;s extensibility &amp; added value to my research</span></h2></div>
+    <p style="color:var(--muted);font-size:14px">Each idea stays anchored to <em>this</em> paper: first how the paper itself could be extended (drawing on our corpus), then the added value for my research lines (<a href="https://migis.net/about" target="_blank">migis.net</a> — GeoAI, 2SFCA/R2SFCA accessibility, explainable &amp; physics-informed graph learning, facility-location optimization).</p>
+
+    <div class="idea">
+      <h3>① Let GeoAI assistants abstain on uncertain locations</h3>
+      <p><span class="lab paper">Extending this paper</span>A threshold-based abstention policy could be applied to <strong>spatial question answering</strong>, where errors on places are costly.</p>
+      <p><span class="lab mine">Added value to my research</span>Confidence-aware outputs would improve trust in <strong>GeoAI</strong> tools I build.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Interpretable attribution of decision-relevant uncertainty in AI — <a href="https://doi.org/10.1038/s42256-026-01340-7" target="_blank">10.1038/s42256-026-01340-7</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>② Compare with human metacognition</h3>
+      <p><span class="lab paper">Extending this paper</span>The two-stage account mirrors human work; testing <strong>domain generality</strong> of LLM confidence would sharpen the analogy.</p>
+      <p><span class="lab mine">Added value to my research</span>Interested in whether explanation quality transfers across domains in <strong>explainable ML</strong>.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Domain generality is an emergent, not inherent, property of metacognition — <a href="https://doi.org/10.1038/s41562-026-02443-2" target="_blank">10.1038/s41562-026-02443-2</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>③ Reward abstention in evaluation</h3>
+      <p><span class="lab paper">Extending this paper</span>If benchmarks score only accuracy, models are pushed to guess; <strong>crediting abstention</strong> aligns evaluation with this mechanism.</p>
+      <p><span class="lab mine">Added value to my research</span>Evaluation design that rewards honest uncertainty matters for my model reporting.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Evaluating large language models for accuracy incentivizes hallucinations — <a href="https://doi.org/10.1038/s41586-026-10549-w" target="_blank">10.1038/s41586-026-10549-w</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>④ Combine with semantic-entropy detection</h3>
+      <p><span class="lab paper">Extending this paper</span>Internal confidence and <strong>output-level semantic entropy</strong> are complementary uncertainty signals.</p>
+      <p><span class="lab mine">Added value to my research</span>Multiple uncertainty signals strengthen <strong>explainable</strong> decision support.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Detecting hallucinations in large language models using semantic entropy — <a href="https://doi.org/10.1038/s41586-024-07421-0" target="_blank">10.1038/s41586-024-07421-0</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>⑤ Set abstention thresholds for health advice</h3>
+      <p><span class="lab paper">Extending this paper</span>Phase 4 shows thresholds are steerable; choosing them for <strong>medical questions</strong> is a safety decision.</p>
+      <p><span class="lab mine">Added value to my research</span>Relevant to <strong>telehealth</strong> tools where a wrong answer is worse than none.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Safety and security of large language models in healthcare — <a href="https://doi.org/10.1038/s41586-026-10687-1" target="_blank">10.1038/s41586-026-10687-1</a></div>
+    </div>
+
+  </section>
+
+  <footer>
+    <div>AI Digest · generated by Claude from public metadata, abstract, and reference data · Nature Thinking Corpus</div>
+    <div class="disclaimer">This page is an AI-assisted research interpretation and may contain errors; consult the original article. Figure copyright belongs to Springer Nature; shown here for academic citation only.</div>
+  </footer>
+
+</div>
+</body>
+</html>

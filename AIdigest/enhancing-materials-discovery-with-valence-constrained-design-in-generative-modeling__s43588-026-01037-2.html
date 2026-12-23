@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enhancing materials discovery with valence-constrained design in generative modeling — AI Digest</title>
+<meta name="description" content="AI Digest: Enhancing materials discovery with valence-constrained design in generative modeling (Nature Computational Science, 2026)">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2530; --muted:#5b6675;
+    --line:#e6e9ee; --accent:#2c6e8f; --accent-soft:#eaf2f6;
+    --warm:#c4582f; --warm-soft:#fbeee7; --green:#3a7d5d; --green-soft:#e9f3ee;
+    --radius:14px; --maxw:920px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:32px 20px 80px}
+
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:13px;color:var(--muted)}
+  .top a{color:var(--muted)}
+
+  header.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 32px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .tag{font-size:12px;font-weight:600;letter-spacing:.02em;padding:4px 10px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent)}
+  .tag.journal{background:#1c2530;color:#fff}
+  h1{font-size:26px;line-height:1.35;margin:0 0 14px;letter-spacing:-.01em}
+  .meta{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted);margin-top:6px}
+  .meta b{color:var(--ink);font-weight:600}
+  .meta .authors{flex-basis:100%}
+
+  .tldr{margin-top:22px;background:var(--green-soft);border-left:4px solid var(--green);
+    border-radius:8px;padding:16px 18px}
+  .tldr .label{font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em}
+  .tldr p{margin:6px 0 0;font-size:16px}
+
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 28px;margin-top:18px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+  .sec-head .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);font-size:16px;flex:none}
+  .sec-head h2{font-size:18px;margin:0;letter-spacing:-.01em}
+  section.card p{margin:10px 0}
+  section.card ul{margin:10px 0;padding-left:20px}
+  section.card li{margin:6px 0}
+
+  .why-nature .ico{background:#1c2530;color:#fff}
+  .expand .ico{background:var(--warm-soft);color:var(--warm)}
+  .expand{border-color:#f0ddd2;background:linear-gradient(180deg,#fffdfb,#fff)}
+
+  .kv{display:grid;grid-template-columns:160px 1fr;gap:10px 16px;margin-top:8px}
+  .kv dt{font-weight:600;color:var(--muted);font-size:14px}
+  .kv dd{margin:0}
+  .src-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  .src-table th,.src-table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .src-table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+  .src-table tr:last-child td{border-bottom:none}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+    background:#f0f2f5;padding:1px 6px;border-radius:5px}
+
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
+  figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc}
+  figure img{width:100%;display:block;background:#eef1f4;min-height:120px}
+  figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+  figcaption b{color:var(--ink)}
+  .no-table{font-size:14px;color:var(--muted);font-style:italic}
+
+  .idea{border:1px solid #f0ddd2;border-radius:10px;padding:14px 16px;margin:12px 0;background:#fff}
+  .idea h3{margin:0 0 6px;font-size:15px;color:var(--warm)}
+  .idea p{margin:4px 0;font-size:15px}
+  .link-mine{font-size:13px;color:var(--muted);margin-top:6px}
+  .idea .ref{margin-top:10px;padding-top:8px;border-top:1px dashed #ecd9cd;font-size:12.5px;color:var(--muted)}
+  .idea .ref b{color:var(--ink);font-weight:600}
+  .idea .ref a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .idea .lab{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 7px;border-radius:5px;margin-right:6px;vertical-align:1px}
+  .idea .lab.paper{background:var(--accent-soft);color:var(--accent)}
+  .idea .lab.mine{background:var(--warm-soft);color:var(--warm)}
+
+  footer{margin-top:30px;text-align:center;font-size:12px;color:var(--muted)}
+  .disclaimer{margin-top:8px;font-size:11px;color:#9aa4b1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a href="./index.html">← Back to AI Digest list</a>
+    <span>Place-XAI · Nature Thinking</span>
+  </div>
+
+  <header class="hero">
+    <div class="tags">
+      <span class="tag journal">Nature Computational Science</span>
+      <span class="tag">Materials design</span>
+      <span class="tag">Generative models</span>
+      <span class="tag">Chemical constraints</span>
+    </div>
+    <h1>Enhancing materials discovery with valence-constrained design in generative modeling</h1>
+    <div class="meta">
+      <span class="authors">Mouyang Cheng · Weiliang Luo · Hao Tang · Bowen Yu · Yongqiang Cheng · Weiwei Xie · Ju Li · Heather J. Kulik · Mingda Li</span>
+      <span><b>Published</b> 2026-08-26</span>
+      <span><b>DOI</b> <a href="https://doi.org/10.1038/s43588-026-01037-2" target="_blank">10.1038/s43588-026-01037-2</a></span>
+      <span><b>Source</b> <a href="https://www.nature.com/articles/s43588-026-01037-2" target="_blank">nature.com ↗</a></span>
+    </div>
+
+    <div class="tldr">
+      <div class="label">Core Conclusion</div>
+      <p>CrysVCD builds chemical rules into generation: a transformer elemental language model produces <strong>valence-balanced compositions</strong>, then a diffusion model generates crystal structures. The constraint makes valence checking <strong>orders of magnitude more efficient</strong> than post-screening, and fine-tuning on stability yields <strong>85% metastability</strong> (E<sub>hull</sub> &lt; 0.1 eV per atom) and <strong>68% phonon stability</strong>.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">★</span><h2>Why It Matters</h2></div>
+    <ul>
+      <li><b>Constraints inside, not after.</b> Chemical validity is enforced during generation rather than filtered later.</li>
+      <li><b>Large efficiency gain.</b> Valence checking becomes orders of magnitude cheaper.</li>
+      <li><b>Strong stability rates.</b> 85% metastable and 68% phonon-stable after fine-tuning.</li>
+      <li><b>Reusable as a plugin.</b> Designed to drop into other generative pipelines.</li>
+    </ul>
+  </section>
+
+  <section class="card why-nature">
+    <div class="sec-head"><span class="ico">N</span><h2>Why Nature (Editorial Fit)</h2></div>
+    <ul>
+      <li><b>General principle:</b> domain constraints improve generative validity.</li>
+      <li><b>Measured outcome:</b> stability rates, not only generated counts.</li>
+      <li><b>Functional results:</b> high thermal conductivity and high-κ candidates proposed.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⛁</span><h2>Core Data — Sources &amp; Volume</h2></div>
+    <dl class="kv">
+      <dt>Framework</dt><dd>CrysVCD: crystal generator with valence-constrained design</dd>
+      <dt>Stage 1</dt><dd>Transformer elemental language model generating valence-balanced compositions</dd>
+      <dt>Stage 2</dt><dd>Diffusion model generating crystal structures</dd>
+      <dt>Stability</dt><dd><strong>85%</strong> metastability (E<sub>hull</sub> &lt; 0.1 eV per atom); <strong>68%</strong> phonon stability</dd>
+      <dt>Conditional generation</dt><dd>High thermal conductivity semiconductors and high dielectric constant materials</dd>
+      <dt>Availability</dt><dd>Training data and generated crystals on Zenodo</dd>
+    </dl>
+
+    <table class="src-table">
+      <thead><tr><th>Dataset</th><th>Role</th><th>Volume / Scope</th><th>Access</th></tr></thead>
+      <tbody>
+        <tr><td>CrysVCD training data and generated crystals</td><td>Reproduction and reuse</td><td>With predicted functional properties</td><td><a href="https://doi.org/10.5281/zenodo.20453419" target="_blank">doi.org</a></td></tr>
+      </tbody>
+    </table>
+    <p class="no-table" style="margin-top:12px">Note: stability is assessed computationally through energy above hull and phonon calculations rather than by synthesis.</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⚙</span><h2>Core Methods</h2></div>
+    <ul>
+      <li><b>Elemental language model:</b> transformer generating valence-balanced compositions.</li>
+      <li><b>Diffusion structure generation:</b> crystal structures from compositions.</li>
+      <li><b>Stability fine-tuning:</b> trained against thermodynamic and phonon metrics.</li>
+      <li><b>Conditional generation:</b> targeting functional properties.</li>
+      <li><b>Modular design:</b> usable as a plugin in other pipelines.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">▦</span><h2>Core Figures &amp; Tables</h2></div>
+    <div class="figs">
+      <figure>
+        <a href="assets/enhancing-materials-discovery-with-valence-constrained-design-in-generative-modeling__s43588-026-01037-2/fig1.png" target="_blank">
+        <img src="assets/enhancing-materials-discovery-with-valence-constrained-design-in-generative-modeling__s43588-026-01037-2/fig1.png" alt="Fig.1 Overview of CrysVCD." loading="lazy"></a>
+        <figcaption><b>Fig. 1</b> Overview of CrysVCD.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/enhancing-materials-discovery-with-valence-constrained-design-in-generative-modeling__s43588-026-01037-2/fig2.png" target="_blank">
+        <img src="assets/enhancing-materials-discovery-with-valence-constrained-design-in-generative-modeling__s43588-026-01037-2/fig2.png" alt="Fig.2 Architecture and training strategies." loading="lazy"></a>
+        <figcaption><b>Fig. 2</b> Architecture and training strategies.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/enhancing-materials-discovery-with-valence-constrained-design-in-generative-modeling__s43588-026-01037-2/fig3.png" target="_blank">
+        <img src="assets/enhancing-materials-discovery-with-valence-constrained-design-in-generative-modeling__s43588-026-01037-2/fig3.png" alt="Fig.3 Thermodynamic and phonon stability of generated crystals." loading="lazy"></a>
+        <figcaption><b>Fig. 3</b> Thermodynamic and phonon stability of generated crystals.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/enhancing-materials-discovery-with-valence-constrained-design-in-generative-modeling__s43588-026-01037-2/fig4.png" target="_blank">
+        <img src="assets/enhancing-materials-discovery-with-valence-constrained-design-in-generative-modeling__s43588-026-01037-2/fig4.png" alt="Fig.4 Generation of high-performance functional materials." loading="lazy"></a>
+        <figcaption><b>Fig. 4</b> Generation of high-performance functional materials.</figcaption>
+      </figure>
+    </div>
+    <p class="no-table">Tables: no main-text tables captured in the corpus record.</p>
+  </section>
+
+  <section class="card expand">
+    <div class="sec-head"><span class="ico">✦</span><h2>Expanded Ideas <span style="font-size:12px;color:var(--muted);font-weight:500">— this paper&#39;s extensibility &amp; added value to my research</span></h2></div>
+    <p style="color:var(--muted);font-size:14px">Each idea stays anchored to <em>this</em> paper: first how the paper itself could be extended (drawing on our corpus), then the added value for my research lines (<a href="https://migis.net/about" target="_blank">migis.net</a> — GeoAI, 2SFCA/R2SFCA accessibility, explainable &amp; physics-informed graph learning, facility-location optimization).</p>
+
+    <div class="idea">
+      <h3>① Build hard constraints into spatial generation</h3>
+      <p><span class="lab paper">Extending this paper</span>Valence balance is a hard feasibility rule imposed at generation. <strong>Zoning, capacity and adjacency rules</strong> play the same role in generated urban layouts.</p>
+      <p><span class="lab mine">Added value to my research</span>Constraint-respecting generative design is exactly what <strong>planning support tools</strong> require.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Accelerating inverse materials design using generative diffusion models with reinforcement learning — <a href="https://doi.org/10.1038/s42256-026-01334-5" target="_blank">10.1038/s42256-026-01334-5</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>② Validate predictions by synthesis</h3>
+      <p><span class="lab paper">Extending this paper</span>Computed stability is not experimental. <strong>Synthesising a sample of candidates</strong> would calibrate the computational screens.</p>
+      <p><span class="lab mine">Added value to my research</span>Grounding model screens in real outcomes is a principle I hold to.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Generative molecular design needs oracle grounding — <a href="https://doi.org/10.1038/s43588-026-01082-x" target="_blank">10.1038/s43588-026-01082-x</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>③ Compare against constrained post-screening</h3>
+      <p><span class="lab paper">Extending this paper</span>Efficiency claims need a <strong>well-tuned post-screening baseline</strong> to show the benefit comes from the architecture.</p>
+      <p><span class="lab mine">Added value to my research</span>Fair baseline construction is a standard I apply in all method comparisons.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Accelerating the prediction of stable materials with machine learning — <a href="https://doi.org/10.1038/s43588-023-00536-w" target="_blank">10.1038/s43588-023-00536-w</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>④ Measure diversity, not just validity</h3>
+      <p><span class="lab paper">Extending this paper</span>Constraints can narrow output. Reporting <strong>novelty and coverage</strong> of generated chemistry guards against collapse.</p>
+      <p><span class="lab mine">Added value to my research</span>Diversity metrics matter in any <strong>generative</strong> evaluation I run.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> A generative model for inorganic materials design — <a href="https://doi.org/10.1038/s41586-025-08628-5" target="_blank">10.1038/s41586-025-08628-5</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>⑤ Consider supply and sustainability</h3>
+      <p><span class="lab paper">Extending this paper</span>A candidate material is only useful if its elements are <strong>available and affordable</strong>; adding supply constraints would improve practical yield.</p>
+      <p><span class="lab mine">Added value to my research</span>Material supply and sustainability constraints connect to my <strong>sustainability</strong> interests.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> SynGFN: learning across chemical space with generative flow-based molecular discovery — <a href="https://doi.org/10.1038/s43588-025-00902-w" target="_blank">10.1038/s43588-025-00902-w</a></div>
+    </div>
+
+  </section>
+
+  <footer>
+    <div>AI Digest · generated by Claude from public metadata, abstract, and reference data · Nature Thinking Corpus</div>
+    <div class="disclaimer">This page is an AI-assisted research interpretation and may contain errors; consult the original article. Figure copyright belongs to Springer Nature; shown here for academic citation only.</div>
+  </footer>
+
+</div>
+</body>
+</html>

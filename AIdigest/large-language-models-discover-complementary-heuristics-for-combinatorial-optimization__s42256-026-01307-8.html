@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Large language models discover complementary heuristics for combinatorial optimization — AI Digest</title>
+<meta name="description" content="AI Digest: Large language models discover complementary heuristics for combinatorial optimization (Nature Machine Intelligence, 2026)">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2530; --muted:#5b6675;
+    --line:#e6e9ee; --accent:#2c6e8f; --accent-soft:#eaf2f6;
+    --warm:#c4582f; --warm-soft:#fbeee7; --green:#3a7d5d; --green-soft:#e9f3ee;
+    --radius:14px; --maxw:920px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:32px 20px 80px}
+
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:13px;color:var(--muted)}
+  .top a{color:var(--muted)}
+
+  header.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 32px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .tag{font-size:12px;font-weight:600;letter-spacing:.02em;padding:4px 10px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent)}
+  .tag.journal{background:#1c2530;color:#fff}
+  h1{font-size:26px;line-height:1.35;margin:0 0 14px;letter-spacing:-.01em}
+  .meta{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted);margin-top:6px}
+  .meta b{color:var(--ink);font-weight:600}
+  .meta .authors{flex-basis:100%}
+
+  .tldr{margin-top:22px;background:var(--green-soft);border-left:4px solid var(--green);
+    border-radius:8px;padding:16px 18px}
+  .tldr .label{font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em}
+  .tldr p{margin:6px 0 0;font-size:16px}
+
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 28px;margin-top:18px;box-shadow:0 1px 3px rgba(20,30,45,.04)}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+  .sec-head .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);font-size:16px;flex:none}
+  .sec-head h2{font-size:18px;margin:0;letter-spacing:-.01em}
+  section.card p{margin:10px 0}
+  section.card ul{margin:10px 0;padding-left:20px}
+  section.card li{margin:6px 0}
+
+  .why-nature .ico{background:#1c2530;color:#fff}
+  .expand .ico{background:var(--warm-soft);color:var(--warm)}
+  .expand{border-color:#f0ddd2;background:linear-gradient(180deg,#fffdfb,#fff)}
+
+  .kv{display:grid;grid-template-columns:160px 1fr;gap:10px 16px;margin-top:8px}
+  .kv dt{font-weight:600;color:var(--muted);font-size:14px}
+  .kv dd{margin:0}
+  .src-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  .src-table th,.src-table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .src-table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+  .src-table tr:last-child td{border-bottom:none}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+    background:#f0f2f5;padding:1px 6px;border-radius:5px}
+
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
+  figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafbfc}
+  figure img{width:100%;display:block;background:#eef1f4;min-height:120px}
+  figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+  figcaption b{color:var(--ink)}
+  .no-table{font-size:14px;color:var(--muted);font-style:italic}
+
+  .idea{border:1px solid #f0ddd2;border-radius:10px;padding:14px 16px;margin:12px 0;background:#fff}
+  .idea h3{margin:0 0 6px;font-size:15px;color:var(--warm)}
+  .idea p{margin:4px 0;font-size:15px}
+  .link-mine{font-size:13px;color:var(--muted);margin-top:6px}
+  .idea .ref{margin-top:10px;padding-top:8px;border-top:1px dashed #ecd9cd;font-size:12.5px;color:var(--muted)}
+  .idea .ref b{color:var(--ink);font-weight:600}
+  .idea .ref a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .idea .lab{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+    padding:2px 7px;border-radius:5px;margin-right:6px;vertical-align:1px}
+  .idea .lab.paper{background:var(--accent-soft);color:var(--accent)}
+  .idea .lab.mine{background:var(--warm-soft);color:var(--warm)}
+
+  footer{margin-top:30px;text-align:center;font-size:12px;color:var(--muted)}
+  .disclaimer{margin-top:8px;font-size:11px;color:#9aa4b1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a href="./index.html">← Back to AI Digest list</a>
+    <span>Place-XAI · Nature Thinking</span>
+  </div>
+
+  <header class="hero">
+    <div class="tags">
+      <span class="tag journal">Nature Machine Intelligence</span>
+      <span class="tag">LLM agents</span>
+      <span class="tag">Combinatorial optimization</span>
+      <span class="tag">Heuristic design</span>
+    </div>
+    <h1>Large language models discover complementary heuristics for combinatorial optimization</h1>
+    <div class="meta">
+      <span class="authors">Huatian Gong · Shuaian Wang · Dongping Song · Jiuh-Biing Sheu · Ran Yan</span>
+      <span><b>Published</b> 2026-10-01</span>
+      <span><b>DOI</b> <a href="https://doi.org/10.1038/s42256-026-01307-8" target="_blank">10.1038/s42256-026-01307-8</a></span>
+      <span><b>Source</b> <a href="https://www.nature.com/articles/s42256-026-01307-8" target="_blank">nature.com ↗</a></span>
+    </div>
+
+    <div class="tldr">
+      <div class="label">Core Conclusion</div>
+      <p>LACE lets LLMs <strong>evolve portfolios of specialist heuristics</strong> for combinatorial optimization by fixing a verified problem contract (the input–output–tool–heuristic interface) and running time-constrained complementary evolution. Across <strong>36 CO-Bench problems</strong> it scores <strong>0.945</strong>, versus <strong>0.870</strong> for the strongest prior LLM method and <strong>0.571</strong> for direct prompting; on four structurally new problems it reaches <strong>0.97–0.99</strong> where five baselines fail to produce any feasible algorithm.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">★</span><h2>Why It Matters</h2></div>
+    <ul>
+      <li><b>The framework, not the model.</b> Fixing the gains to the interface shows the scaffold does the work.</li>
+      <li><b>Complementary, not single-best.</b> Evolving a portfolio of specialists beats one heuristic.</li>
+      <li><b>Verified contract.</b> A checked schema keeps LLM capacity on algorithmic reasoning.</li>
+      <li><b>Zero-shot generalisation.</b> Strong on unseen problems where baselines collapse.</li>
+    </ul>
+  </section>
+
+  <section class="card why-nature">
+    <div class="sec-head"><span class="ico">N</span><h2>Why Nature (Editorial Fit)</h2></div>
+    <ul>
+      <li><b>Operations relevance:</b> logistics, healthcare operations and scheduling are named targets.</li>
+      <li><b>Automated heuristic design:</b> relevant to facility-location and routing.</li>
+      <li><b>Fully open:</b> code, Colab and per-instance results released.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⛁</span><h2>Core Data — Sources &amp; Volume</h2></div>
+    <dl class="kv">
+      <dt>Framework</dt><dd>LACE: input–output–tool–heuristic (ℐ–𝒪𝒯ℋ) interface plus complementary evolution</dd>
+      <dt>Benchmark</dt><dd><strong>36</strong> classical CO-Bench problems</dd>
+      <dt>Score</dt><dd><strong>0.945</strong> vs 0.870 (best prior LLM method) and 0.571 (direct prompting)</dd>
+      <dt>New problems</dt><dd><strong>0.97–0.99</strong> on four structurally new problems</dd>
+      <dt>Baseline failure</dt><dd>Five existing LLM baselines produce <strong>no feasible algorithm</strong> on the new problems</dd>
+      <dt>Robustness</dt><dd>Consistent across frontier LLM backbones with varied cost–efficiency</dd>
+    </dl>
+
+    <table class="src-table">
+      <thead><tr><th>Dataset</th><th>Role</th><th>Volume / Scope</th><th>Access</th></tr></thead>
+      <tbody>
+        <tr><td>CO-Bench problems</td><td>Benchmark</td><td>36 classical combinatorial-optimization problems</td><td><a href="https://github.com/PJ-NTU/LACE" target="_blank">github.com</a></td></tr>
+        <tr><td>Evolved heuristic portfolios</td><td>Released artefacts</td><td>Instance sets and per-instance results for all 40 problems</td><td><a href="https://doi.org/10.5281/zenodo.21886438" target="_blank">doi.org</a></td></tr>
+      </tbody>
+    </table>
+    <p class="no-table" style="margin-top:12px">Note: the full article body was paywalled in our corpus, so this digest is based on the abstract, data/code statements and figure captions; quantitative claims are those reported in the abstract.</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">⚙</span><h2>Core Methods</h2></div>
+    <ul>
+      <li><b>ℐ–𝒪𝒯ℋ interface:</b> a verified problem contract separating specification from implementation.</li>
+      <li><b>Complementary evolution:</b> iteratively generate and select specialist heuristics.</li>
+      <li><b>Time-constrained budgets:</b> heuristics must solve within strict runtime limits.</li>
+      <li><b>Tool library:</b> reusable components the LLM composes.</li>
+      <li><b>Backbone robustness study:</b> evaluated across multiple frontier LLMs.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span class="ico">▦</span><h2>Core Figures &amp; Tables</h2></div>
+    <div class="figs">
+      <figure>
+        <a href="assets/large-language-models-discover-complementary-heuristics-for-combinatorial-optimization__s42256-026-01307-8/fig1.png" target="_blank">
+        <img src="assets/large-language-models-discover-complementary-heuristics-for-combinatorial-optimization__s42256-026-01307-8/fig1.png" alt="Fig.1 LACE framework architecture." loading="lazy"></a>
+        <figcaption><b>Fig. 1</b> LACE framework architecture.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/large-language-models-discover-complementary-heuristics-for-combinatorial-optimization__s42256-026-01307-8/fig2.png" target="_blank">
+        <img src="assets/large-language-models-discover-complementary-heuristics-for-combinatorial-optimization__s42256-026-01307-8/fig2.png" alt="Fig.2 LACE outperforms existing LLM-based and classical methods across the CO-Bench suite." loading="lazy"></a>
+        <figcaption><b>Fig. 2</b> LACE outperforms existing LLM-based and classical methods across the CO-Bench suite.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/large-language-models-discover-complementary-heuristics-for-combinatorial-optimization__s42256-026-01307-8/fig3.png" target="_blank">
+        <img src="assets/large-language-models-discover-complementary-heuristics-for-combinatorial-optimization__s42256-026-01307-8/fig3.png" alt="Fig.3 LACE generalises zero-shot to four new combinatorial-optimization problems." loading="lazy"></a>
+        <figcaption><b>Fig. 3</b> LACE generalises zero-shot to four new combinatorial-optimization problems.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/large-language-models-discover-complementary-heuristics-for-combinatorial-optimization__s42256-026-01307-8/fig4.png" target="_blank">
+        <img src="assets/large-language-models-discover-complementary-heuristics-for-combinatorial-optimization__s42256-026-01307-8/fig4.png" alt="Fig.4 The tool library and the complementary portfolio are both essential for LACE." loading="lazy"></a>
+        <figcaption><b>Fig. 4</b> The tool library and the complementary portfolio are both essential for LACE.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/large-language-models-discover-complementary-heuristics-for-combinatorial-optimization__s42256-026-01307-8/fig5.png" target="_blank">
+        <img src="assets/large-language-models-discover-complementary-heuristics-for-combinatorial-optimization__s42256-026-01307-8/fig5.png" alt="Fig.5 LACE is robust across frontier LLM backbones with varying cost-efficiency trade-offs." loading="lazy"></a>
+        <figcaption><b>Fig. 5</b> LACE is robust across frontier LLM backbones with varying cost-efficiency trade-offs.</figcaption>
+      </figure>
+    </div>
+    <p class="no-table">Tables: no main-text tables captured in the corpus record.</p>
+  </section>
+
+  <section class="card expand">
+    <div class="sec-head"><span class="ico">✦</span><h2>Expanded Ideas <span style="font-size:12px;color:var(--muted);font-weight:500">— this paper&#39;s extensibility &amp; added value to my research</span></h2></div>
+    <p style="color:var(--muted);font-size:14px">Each idea stays anchored to <em>this</em> paper: first how the paper itself could be extended (drawing on our corpus), then the added value for my research lines (<a href="https://migis.net/about" target="_blank">migis.net</a> — GeoAI, 2SFCA/R2SFCA accessibility, explainable &amp; physics-informed graph learning, facility-location optimization).</p>
+
+    <div class="idea">
+      <h3>① Evolve heuristics for facility-location problems</h3>
+      <p><span class="lab paper">Extending this paper</span>The ℐ–𝒪𝒯ℋ interface could host <strong>facility-location and coverage</strong> objectives, evolving specialists for different demand geographies.</p>
+      <p><span class="lab mine">Added value to my research</span>Facility-location optimization is a direct research line of mine.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Free-energy machine for combinatorial optimization — <a href="https://doi.org/10.1038/s43588-025-00782-0" target="_blank">10.1038/s43588-025-00782-0</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>② Physics-informed operators inside the tool library</h3>
+      <p><span class="lab paper">Extending this paper</span>The tool library could embed <strong>physics- or statistics-grounded operators</strong> rather than purely learned ones.</p>
+      <p><span class="lab mine">Added value to my research</span>Blending statistical-physics structure with learning matches my <strong>physics-informed graph learning</strong> work.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Integrating statistical physics and machine learning for combinatorial optimization — <a href="https://doi.org/10.1038/s43588-025-00794-w" target="_blank">10.1038/s43588-025-00794-w</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>③ Complementary portfolios for spatial accessibility routing</h3>
+      <p><span class="lab paper">Extending this paper</span>Heterogeneous instances mirror <strong>accessibility routing</strong> across varied regions; a portfolio could specialise per region type.</p>
+      <p><span class="lab mine">Added value to my research</span>R2SFCA accessibility and routing under heterogeneity are central to my work.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> A machine learning algorithm for studying how molecules self-assemble and function — <a href="https://doi.org/10.1038/s43588-023-00441-2" target="_blank">10.1038/s43588-023-00441-2</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>④ Can LLM heuristic design be trusted as a proxy expert?</h3>
+      <p><span class="lab paper">Extending this paper</span>LACE replaces months of expert iteration; <strong>auditing when the LLM designer is reliable</strong> matters for deployment.</p>
+      <p><span class="lab mine">Added value to my research</span>I need to know when an automated designer can stand in for a human expert.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Large language models as human proxies — <a href="https://doi.org/10.1038/s43588-026-01060-3" target="_blank">10.1038/s43588-026-01060-3</a></div>
+    </div>
+
+    <div class="idea">
+      <h3>⑤ Reproducible evaluation of evolved algorithms</h3>
+      <p><span class="lab paper">Extending this paper</span>Scores across 36 problems only persist if <strong>instances, seeds and portfolios</strong> are fully pinned.</p>
+      <p><span class="lab mine">Added value to my research</span>Reproducible benchmarking is a standard I apply to my own models.</p>
+      <div class="ref"><b>Cross-ref (corpus):</b> Reproducibility in the era of large language models — <a href="https://doi.org/10.1038/s43588-026-01061-2" target="_blank">10.1038/s43588-026-01061-2</a></div>
+    </div>
+
+  </section>
+
+  <footer>
+    <div>AI Digest · generated by Claude from public metadata, abstract, and reference data · Nature Thinking Corpus</div>
+    <div class="disclaimer">This page is an AI-assisted research interpretation and may contain errors; consult the original article. Figure copyright belongs to Springer Nature; shown here for academic citation only.</div>
+  </footer>
+
+</div>
+</body>
+</html>
